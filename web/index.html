@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Energy | Local Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182b35;
+      --muted: #65777d;
+      --line: #d6e0dd;
+      --paper: #f6f8f5;
+      --panel: #ffffff;
+      --teal: #087f73;
+      --lime: #c4d934;
+      --warn: #8b4b11;
+      --warn-bg: #fff0d8;
+      --bad: #8e3034;
+      --bad-bg: #fde8e5;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; background: var(--teal); color: white; font-weight: 800; border-radius: 8px; }
+    h1 { margin: 0; font-size: 17px; font-weight: 720; }
+    .subhead { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    main { max-width: 1440px; margin: 0 auto; padding: 22px 28px 44px; }
+    .toolbar { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .refresh-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .refresh-controls button { background: white; border-color: var(--teal); color: var(--teal); }
+    .refresh-controls button:disabled { opacity: .55; cursor: wait; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    input, select, textarea, button { min-height: 38px; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--ink); padding: 0 11px; font: inherit; }
+    textarea { width: 100%; min-height: 90px; padding: 10px 11px; resize: vertical; }
+    button { background: var(--teal); border-color: var(--teal); color: white; font-weight: 650; cursor: pointer; }
+    button:hover { filter: brightness(.93); }
+    .mode-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: #edf2ef; }
+    .mode-button, .chart-view-button { min-width: 76px; border-color: transparent; background: transparent; color: var(--muted); }
+    .mode-button[aria-pressed="true"], .chart-view-button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: white; }
+    .spacer { flex: 1; }
+    .layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+    h2 { font-size: 14px; margin: 0; }
+    .panel-body { padding: 16px; }
+    .history-list { display: grid; gap: 6px; max-height: 70vh; overflow: auto; }
+    .history-item { text-align: left; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: transparent; color: var(--ink); border-color: transparent; padding: 8px; font-size: 13px; }
+    .history-item:hover, .history-item[aria-current="date"] { background: #e8f2ed; border-color: #d2e7dc; filter: none; }
+    .pill { white-space: nowrap; border-radius: 999px; background: #e8f1ee; color: var(--teal); padding: 3px 8px; font-size: 10px; font-weight: 700; }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .warning { display: none; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #efc98c; border-radius: 7px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+    .warning.visible { display: block; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { border-left: 3px solid var(--lime); background: #f7f9ef; padding: 10px 12px; min-width: 0; }
+    .stat-name { color: var(--muted); font-size: 11px; }
+    .stat-value { margin-top: 4px; font-size: 18px; font-weight: 720; overflow-wrap: anywhere; }
+    .section-title { margin: 20px 0 8px; font-size: 13px; }
+    .table-wrap { max-height: 54vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+    table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e8eeeb; white-space: nowrap; }
+    th { position: sticky; top: 0; background: #eef3ef; color: #43565c; font-size: 10px; text-transform: uppercase; }
+    .report { line-height: 1.6; font-size: 13px; max-height: 45vh; overflow: auto; overflow-wrap: anywhere; background: #f8faf8; padding: 14px; border-radius: 6px; border: 1px solid var(--line); }
+    .report > :first-child { margin-top: 0; }
+    .report > :last-child { margin-bottom: 0; }
+    .report h3 { margin: 18px 0 8px; font-size: 14px; }
+    .report p { margin: 0 0 11px; }
+    .report ul, .report ol { margin: 0 0 12px; padding-left: 22px; }
+    .report li { margin: 0 0 7px; padding-left: 3px; }
+    .report strong { color: #174f49; }
+    .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+    .chart-controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    [hidden] { display: none !important; }
+    #chart svg { width: 100%; height: auto; display: block; background: #fbfcfb; border: 1px solid var(--line); border-radius: 6px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .legend-swatch { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; }
+    .legend-swatch.heating { height: 8px; border-radius: 2px; }
+    .error { color: var(--bad); }
+    .investigation-form { display: grid; gap: 10px; }
+    .investigation-actions { display: flex; align-items: center; gap: 12px; }
+    .investigation-actions button:disabled { opacity: .6; cursor: wait; }
+    .investigation-list { display: grid; gap: 6px; margin: 14px 0; }
+    .investigation-record { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #f8faf8; }
+    .investigation-record pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pipeline-status { margin-top: 18px; }
+    @media (max-width: 760px) {
+      header { padding: 14px 16px; }
+      main { padding: 14px 12px 32px; }
+      .layout { grid-template-columns: 1fr; }
+      .history-list { max-height: 190px; }
+      .spacer { display: none; }
+      .toolbar { align-items: stretch; }
+      .toolbar label, .toolbar input, .toolbar button[type="submit"], .mode-switch { width: 100%; }
+      .mode-button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">HE</div>
+      <div><h1>Home Energy</h1><div class="subhead">Lokale Datenansicht · maximal 365 Tage</div></div>
+    </div>
+    <span id="connection" class="pill">Verbinde…</span>
+  </header>
+  <main>
+    <form id="toolbar" class="toolbar">
+      <div class="mode-switch" role="group" aria-label="Ansicht auswählen">
+        <button class="mode-button" type="button" data-mode="day" aria-pressed="true">Tag</button>
+        <button class="mode-button" type="button" data-mode="week" aria-pressed="false">Woche</button>
+      </div>
+      <div id="week-refresh-controls" class="refresh-controls" role="group" aria-label="Woche aktualisieren" hidden>
+        <button type="button" data-refresh-week="previous">Vorige Kalenderwoche aktualisieren</button>
+        <button type="button" data-refresh-week="current">Aktuelle Kalenderwoche aktualisieren</button>
+      </div>
+      <label id="date-label">Datum
+        <input id="selected-date" type="date" required>
+      </label>
+      <button type="submit">Anzeigen</button>
+      <span class="spacer"></span>
+      <span id="period-label" class="subhead"></span>
+    </form>
+    <div class="layout">
+      <aside class="panel">
+        <div class="panel-head"><h2>Historie</h2><span id="history-count" class="subhead"></span></div>
+        <div class="panel-body"><div id="history" class="history-list"><p class="empty">Lade Historie…</p></div></div>
+      </aside>
+      <section class="panel">
+        <div class="panel-head"><h2 id="view-title">Tagesansicht</h2><span id="quality-pill" class="pill">Datenqualität</span></div>
+        <div class="panel-body">
+          <div id="warning" class="warning" role="status"></div>
+          <div id="summary" class="summary-grid"></div>
+          <h3 class="section-title">Temperaturverlauf</h3>
+          <div class="chart-controls">
+            <div id="chart-view-switch" class="mode-switch" role="group" aria-label="Kurvenansicht">
+              <button class="chart-view-button" type="button" data-chart-view="overall" aria-pressed="true">Gesamt</button>
+              <button class="chart-view-button" type="button" data-chart-view="room-response" aria-pressed="false">Raumreaktion · 02–09 Uhr</button>
+            </div>
+            <label id="chart-room-control">Raum
+              <select id="chart-room"></select>
+            </label>
+            <span id="chart-view-description" class="subhead">Gefüllte Punkte und durchgezogene Linie: gemessen · hohle Punkte und gestrichelt: vom Mathe-Modul ersetzt</span>
+          </div>
+          <div id="chart"><p class="empty">Datum auswählen.</p></div>
+          <div id="chart-legend" class="legend"></div>
+          <section id="daily-investigation-summary" hidden>
+            <h3 class="section-title">Tagesuntersuchung · Analyst und Review</h3>
+            <div id="daily-investigation-content" class="report"></div>
+          </section>
+          <h3 class="section-title">Separater Interpretationsbericht</h3>
+          <div id="interpretation" class="report">Für diesen Zeitraum liegt keine Interpretation vor.</div>
+          <h3 class="section-title">Fehlwerte nach Sensor</h3>
+          <div id="missing-details" class="table-wrap"><p class="empty">Keine Qualitätsdetails geladen.</p></div>
+          <h3 class="section-title">Berechnete Kennzahlen</h3>
+          <div id="calculated-metrics" class="table-wrap"><p class="empty">Keine Tageskennzahlen vorhanden.</p></div>
+          <h3 class="section-title">Messverlauf</h3>
+          <div id="measurements" class="table-wrap"><p class="empty">Datum auswählen.</p></div>
+          <h3 class="section-title">Rohdaten</h3>
+          <div id="raw-data" class="table-wrap"><p class="empty">Keine Rohdaten geladen.</p></div>
+        </div>
+      </section>
+    </div>
+    <section id="investigation-panel" class="panel" style="margin-top: 18px">
+      <div class="panel-head"><h2>Tagesuntersuchung</h2><span class="subhead">Analyst + unabhängiger Review</span></div>
+      <div class="panel-body">
+        <form id="investigation-form" class="investigation-form">
+          <label for="investigation-question">Frage zum ausgewählten Tag</label>
+          <textarea id="investigation-question" maxlength="2000" required placeholder="Zum Beispiel: Was fällt bei der Warmwasserbereitung heute auf?"></textarea>
+          <div class="investigation-actions">
+            <button id="investigation-submit" type="submit">Untersuchen</button>
+            <span id="investigation-status" class="subhead" role="status"></span>
+          </div>
+        </form>
+        <div id="investigation-list" class="investigation-list"><p class="empty">Noch keine Untersuchungen für diesen Tag.</p></div>
+        <div id="investigation-result"></div>
+        <div class="pipeline-status">
+          <h3 class="section-title">Daten- und Untersuchungsstatus</h3>
+          <div id="pipeline-status" class="table-wrap"><p class="empty">Status wird geladen.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+<script>
+  const dateInput = document.getElementById("selected-date");
+  let selectedMode = "day";
+  let selectedChartView = "overall";
+  let currentDayData = null;
+  const modeButtons = [...document.querySelectorAll(".mode-button[data-mode]")];
+  const chartViewButtons = [...document.querySelectorAll(".chart-view-button")];
+  const chartViewSwitch = document.getElementById("chart-view-switch");
+  const chartRoomControl = document.getElementById("chart-room-control");
+  const chartViewDescription = document.getElementById("chart-view-description");
+  const weekRefreshControls = document.getElementById("week-refresh-controls");
+  const weekRefreshButtons = [...document.querySelectorAll("[data-refresh-week]")];
+  const historyNode = document.getElementById("history");
+  const warningNode = document.getElementById("warning");
+  const summaryNode = document.getElementById("summary");
+  const missingDetailsNode = document.getElementById("missing-details");
+  const calculatedMetricsNode = document.getElementById("calculated-metrics");
+  const measurementsNode = document.getElementById("measurements");
+  const rawDataNode = document.getElementById("raw-data");
+  const interpretationNode = document.getElementById("interpretation");
+  const qualityPill = document.getElementById("quality-pill");
+  const dateLabel = document.getElementById("date-label");
+  const periodLabel = document.getElementById("period-label");
+  const investigationPanel = document.getElementById("investigation-panel");
+  const investigationForm = document.getElementById("investigation-form");
+  const investigationQuestion = document.getElementById("investigation-question");
+  const investigationSubmit = document.getElementById("investigation-submit");
+  const investigationStatus = document.getElementById("investigation-status");
+  const investigationList = document.getElementById("investigation-list");
+  const investigationResult = document.getElementById("investigation-result");
+  const pipelineStatusNode = document.getElementById("pipeline-status");
+  const dailyInvestigationSummary = document.getElementById("daily-investigation-summary");
+  const dailyInvestigationContent = document.getElementById("daily-investigation-content");
+  const today = new Date();
+  today.setDate(today.getDate() - 1);
+  dateInput.value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  function setWarning(message, bad = false) {
+    warningNode.textContent = message || "";
+    warningNode.classList.toggle("visible", Boolean(message));
+    warningNode.style.borderColor = bad ? "#e1a4a0" : "";
+    warningNode.style.background = bad ? "var(--bad-bg)" : "";
+    warningNode.style.color = bad ? "var(--bad)" : "";
+  }
+
+  function formatNumeric(value) {
+    return Number.isFinite(value)
+      ? value.toLocaleString("de-DE", { maximumFractionDigits: 2, useGrouping: false })
+      : String(value);
+  }
+
+  function formatDisplayNumbers(value) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return Number.isInteger(value) ? value : Number(value.toFixed(2));
+    }
+    if (Array.isArray(value)) return value.map(formatDisplayNumbers);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, formatDisplayNumbers(item)]),
+      );
+    }
+    return value;
+  }
+
+  function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value === null || value === undefined
+      ? "–"
+      : typeof value === "number" ? formatNumeric(value) : String(value);
+    row.append(cell);
+  }
+
+  function normalizeMathExpression(value) {
+    return value
+      .replace(/\\Delta/g, "Δ")
+      .replace(/\\approx/g, "≈")
+      .replace(/Δ\s+([A-Za-z])/g, "Δ$1")
+      .replace(/\\text\{([^{}]*)\}/g, "$1")
+      .replace(/\\circ/g, "°")
+      .replace(/\^\{°\}/g, "°")
+      .replace(/\\,/g, " ")
+      .replace(/\\([_{}%])/g, "$1")
+      .replace(/\^\{([^{}]*)\}/g, "$1")
+      .replace(/[{}]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function appendInlineReportText(parent, text) {
+    const tokenPattern = /\*\*([^*]+)\*\*|\$([^$]+)\$/g;
+    let previousIndex = 0;
+    for (const match of text.matchAll(tokenPattern)) {
+      parent.append(document.createTextNode(text.slice(previousIndex, match.index)));
+      if (match[1] !== undefined) {
+        const strong = document.createElement("strong");
+        appendInlineReportText(strong, match[1]);
+        parent.append(strong);
+      } else {
+        const expression = document.createElement("span");
+        expression.className = "report-math";
+        expression.textContent = normalizeMathExpression(match[2]);
+        parent.append(expression);
+      }
+      previousIndex = match.index + match[0].length;
+    }
+    parent.append(document.createTextNode(text.slice(previousIndex)));
+  }
+
+  function renderReport(text) {
+    const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+    const content = document.createDocumentFragment();
+    let index = 0;
+    const isListItem = line => /^\s*(?:[*+-]\s+|\d+[.)]\s+)/.test(line);
+    const isHeading = line => /^\s*(?:#{1,6}\s+.+|\*\*.+\*\*)\s*$/.test(line);
+
+    while (index < lines.length) {
+      const line = lines[index].trim();
+      if (!line) { index++; continue; }
+
+      if (isHeading(line)) {
+        const heading = document.createElement("h3");
+        const headingText = line
+          .replace(/^#{1,6}\s+/, "")
+          .replace(/^\*\*|\*\*$/g, "");
+        appendInlineReportText(heading, headingText);
+        content.append(heading);
+        index++;
+        continue;
+      }
+
+      if (isListItem(line)) {
+        const ordered = /^\s*\d+[.)]\s+/.test(line);
+        const list = document.createElement(ordered ? "ol" : "ul");
+        while (index < lines.length && isListItem(lines[index])) {
+          const itemText = lines[index].replace(/^\s*(?:[*+-]\s+|\d+[.)]\s+)/, "").trim();
+          index++;
+          let fullText = itemText;
+          while (index < lines.length && /^\s{2,}\S/.test(lines[index]) && !isListItem(lines[index])) {
+            fullText += ` ${lines[index].trim()}`;
+            index++;
+          }
+          const item = document.createElement("li");
+          appendInlineReportText(item, fullText);
+          list.append(item);
+        }
+        content.append(list);
+        continue;
+      }
+
+      const paragraphLines = [line];
+      index++;
+      while (index < lines.length && lines[index].trim() && !isListItem(lines[index]) && !isHeading(lines[index])) {
+        paragraphLines.push(lines[index].trim());
+        index++;
+      }
+      const paragraph = document.createElement("p");
+      appendInlineReportText(paragraph, paragraphLines.join(" "));
+      content.append(paragraph);
+    }
+
+    interpretationNode.replaceChildren(content);
+  }
+
+  function renderTable(rows, columns) {
+    const wrapper = document.createElement("table");
+    const head = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    for (const column of columns) {
+      const cell = document.createElement("th");
+      cell.textContent = column;
+      headerRow.append(cell);
+    }
+    head.append(headerRow);
+    const body = document.createElement("tbody");
+    for (const item of rows) {
+      const row = document.createElement("tr");
+      for (const column of columns) addCell(row, item[column]);
+      body.append(row);
+    }
+    wrapper.append(head, body);
+    return wrapper;
+  }
+
+  const chartNode = document.getElementById("chart");
+  const chartLegendNode = document.getElementById("chart-legend");
+  const chartRoomSelect = document.getElementById("chart-room");
+  const roomResponseClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  let chartSeries = { rooms: [], flow: null, outdoor: null, heatingIntervals: [] };
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function svgEl(name, attributes = {}, text = null) {
+    const node = document.createElementNS(SVG_NS, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function formatClock(milliseconds) {
+    return new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(milliseconds));
+  }
+
+  function setChartData(series, heatingIntervals = []) {
+    const temperature = (entityType, role) => series.filter(item => item.entity_type === entityType && item.sensor_role === role);
+    chartSeries = {
+      rooms: temperature("ROOM", "temperature"),
+      flow: temperature("TECHNICAL", "flow_temperature")[0] || null,
+      outdoor: temperature("ENVIRONMENT", "temperature")[0] || null,
+      heatingIntervals: Array.isArray(heatingIntervals) ? heatingIntervals : [],
+    };
+    const previous = chartRoomSelect.value;
+    chartRoomSelect.replaceChildren(...chartSeries.rooms.map(item => Object.assign(document.createElement("option"), { value: item.entity_name, textContent: item.entity_name })));
+    if (chartSeries.rooms.some(item => item.entity_name === previous)) chartRoomSelect.value = previous;
+    renderChart();
+  }
+
+  function clearChart(message) {
+    chartNode.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: message }));
+    chartLegendNode.replaceChildren();
+  }
+
+  function renderChart() {
+    const roomResponseView = selectedChartView === "room-response";
+    chartRoomControl.hidden = roomResponseView;
+    chartViewDescription.textContent = roomResponseView
+      ? "Vergleich aller Raumtemperaturen von 02:00 bis 09:00 Uhr (Ortszeit Europe/Berlin)."
+      : "Gefüllte Punkte und durchgezogene Linie: gemessen · hohle Punkte und gestrichelt: vom Mathe-Modul ersetzt";
+    const room = chartSeries.rooms.find(item => item.entity_name === chartRoomSelect.value);
+    const roomColors = ["#087f73", "#2e6fbd", "#c0392b", "#8e44ad", "#d68910", "#117864", "#34495e"];
+    const sourceLines = roomResponseView
+      ? chartSeries.rooms.map((series, index) => ({
+          label: `Raum ${series.entity_name}`,
+          color: roomColors[index % roomColors.length],
+          series,
+        }))
+      : [
+          room && { label: `Raum ${room.entity_name}`, color: "#087f73", series: room },
+          chartSeries.flow && { label: "Heizungsvorlauf", color: "#c0392b", series: chartSeries.flow },
+          chartSeries.outdoor && { label: "Außentemperatur", color: "#2e6fbd", series: chartSeries.outdoor },
+        ].filter(Boolean);
+    const lines = sourceLines.map(line => ({
+      ...line,
+      points: line.series.points
+        .map(point => ({ t: Date.parse(point.time), v: typeof point.value === "number" ? point.value : null, status: point.status }))
+        .filter(point => {
+          if (!Number.isFinite(point.t)) return false;
+          if (!roomResponseView) return true;
+          const parts = Object.fromEntries(
+            roomResponseClock.formatToParts(new Date(point.t)).map(part => [part.type, part.value]),
+          );
+          const minuteOfDay = Number(parts.hour) * 60 + Number(parts.minute);
+          return minuteOfDay >= 120 && minuteOfDay <= 540;
+        }),
+    }));
+    const finite = lines.flatMap(line => line.points.filter(point => point.v !== null));
+    if (!finite.length) { clearChart("Keine Temperaturreihen vorhanden."); return; }
+
+    const width = 960, height = 340, left = 46, right = 14, top = 12, bottom = 42;
+    const times = lines.flatMap(line => line.points.map(point => point.t));
+    const minT = Math.min(...times), maxT = Math.max(...times) + 15 * 60 * 1000;
+    let minV = Math.min(...finite.map(point => point.v)), maxV = Math.max(...finite.map(point => point.v));
+    const pad = Math.max((maxV - minV) * 0.08, 0.5);
+    minV -= pad; maxV += pad;
+    const x = t => left + (maxT === minT ? 0 : (t - minT) / (maxT - minT)) * (width - left - right);
+    const y = v => top + (1 - (v - minV) / (maxV - minV)) * (height - top - bottom);
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Temperaturverlauf" });
+    for (const interval of chartSeries.heatingIntervals) {
+      const start = Date.parse(interval.start);
+      const end = interval.end ? Date.parse(interval.end) : maxT;
+      if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
+      const clippedStart = Math.max(minT, Math.min(start, maxT));
+      const clippedEnd = Math.max(clippedStart, Math.min(end, maxT));
+      const band = svgEl("rect", {
+        x: x(clippedStart),
+        y: top,
+        width: Math.max(1, x(clippedEnd) - x(clippedStart)),
+        height: height - top - bottom,
+        fill: "#ef9da5",
+        opacity: 0.2,
+        stroke: "#d76f7a",
+        "stroke-opacity": 0.42,
+      });
+      const reason = interval.end_reason || interval.end_reason_code;
+      band.append(svgEl("title", {}, `${formatClock(start)}–${formatClock(end)} · Heizkreis aktiv${reason ? ` · ${reason}` : ""}`));
+      svg.append(band);
+    }
+    for (let i = 0; i <= 5; i++) {
+      const value = minV + ((maxV - minV) * i) / 5;
+      svg.append(
+        svgEl("line", { x1: left, x2: width - right, y1: y(value), y2: y(value), stroke: "#e3e9e6" }),
+        svgEl("text", { x: left - 6, y: y(value) + 4, "text-anchor": "end", "font-size": 11, fill: "#65777d" }, `${value.toFixed(1)}°`),
+      );
+    }
+    for (let i = 0; i <= 8; i++) {
+      const t = minT + ((maxT - minT) * i) / 8;
+      svg.append(
+        svgEl("line", { x1: x(t), x2: x(t), y1: top, y2: height - bottom, stroke: "#eef2f0" }),
+        svgEl("text", { x: x(t), y: height - 8, "text-anchor": "middle", "font-size": 11, fill: "#65777d" }, formatClock(t)),
+      );
+    }
+    for (const line of lines) {
+      const { points, color, label } = line;
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        if (a.v === null || b.v === null) continue;
+        const replaced = a.status !== "measured" || b.status !== "measured";
+        const segment = svgEl("line", { x1: x(a.t), y1: y(a.v), x2: x(b.t), y2: y(b.v), stroke: color, "stroke-width": 1.8 });
+        if (replaced) segment.setAttribute("stroke-dasharray", "4 3");
+        svg.append(segment);
+      }
+      for (const point of points) {
+        if (point.v === null) continue;
+        const replaced = point.status !== "measured";
+        const dot = svgEl("circle", { cx: x(point.t), cy: y(point.v), r: replaced ? 3.2 : 2.2, fill: replaced ? "#ffffff" : color, stroke: color, "stroke-width": 1.4 });
+        dot.append(svgEl("title", {}, `${label} ${formatClock(point.t)}: ${formatNumeric(point.v)} °C (${replaced ? "ersetzt" : "gemessen"})`));
+        svg.append(dot);
+      }
+    }
+    chartNode.replaceChildren(svg);
+    const legendItems = lines.map(line => {
+      const replacedCount = line.points.filter(point => point.v !== null && point.status !== "measured").length;
+      const total = line.points.filter(point => point.v !== null).length;
+      const item = document.createElement("span");
+      const swatch = document.createElement("span");
+      swatch.className = "legend-swatch";
+      swatch.style.background = line.color;
+      item.append(swatch, `${line.label} · ${replacedCount} von ${total} Werten ersetzt`);
+      return item;
+    });
+    if (chartSeries.heatingIntervals.length) {
+      const item = document.createElement("span");
+      const swatch = document.createElement("span");
+      swatch.className = "legend-swatch heating";
+      swatch.style.background = "#ef9da5";
+      item.append(swatch, "Heizkreis aktiv");
+      legendItems.push(item);
+    }
+    chartLegendNode.replaceChildren(...legendItems);
+  }
+
+  chartRoomSelect.addEventListener("change", renderChart);
+  for (const button of chartViewButtons) {
+    button.addEventListener("click", () => {
+      selectedChartView = button.dataset.chartView;
+      for (const viewButton of chartViewButtons) {
+        viewButton.setAttribute("aria-pressed", String(viewButton === button));
+      }
+      if (currentDayData) renderDailyPerspective();
+    });
+  }
+
+  function renderDailyPerspective() {
+    renderChart();
+    if (selectedChartView === "room-response") {
+      renderReport(
+        currentDayData?.room_response_interpretation
+          || "Für diesen Tag liegt keine separate Raumreaktionsinterpretation vor. Sie wird beim nächsten Analyselauf erzeugt.",
+      );
+    } else {
+      renderReport(currentDayData?.interpretation || "Für diesen Tag liegt keine Interpretation vor.");
+    }
+  }
+
+  function flattenMetricTree(entity, node, prefix, output) {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => flattenMetricTree(entity, item, `${prefix}[${index}]`, output));
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    if (Object.hasOwn(node, "value") && Object.hasOwn(node, "records_used")) {
+      output.push({
+        entity_type: entity.entity_type,
+        entity_name: entity.entity_name,
+        heating_circuit: entity.heating_circuit,
+        metric: prefix,
+        value: node.value,
+        records_used: node.records_used,
+        data_quality_score: node.data_quality_score,
+        missing_percentage: node.missing_percentage,
+        interpolated_percentage: node.interpolated_percentage,
+      });
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      flattenMetricTree(entity, value, prefix ? `${prefix}.${key}` : key, output);
+    }
+  }
+
+  function renderDay(data) {
+    currentDayData = data;
+    investigationPanel.hidden = false;
+    chartViewSwitch.hidden = false;
+    document.getElementById("view-title").textContent = `Tagesansicht · ${data.date}`;
+    const status = data.status;
+    const score = status.data_quality_score;
+    qualityPill.textContent = score === null ? "Qualität n. v." : `Qualität ${score.toFixed(1)}%`;
+    qualityPill.className = `pill ${data.warning ? "warn" : ""}`;
+    setWarning(data.warning ? `${data.warning}: ${status.reasons.join(" ")}` : "");
+    periodLabel.textContent = `${data.normalized_samples.length} Rasterwerte`;
+    setChartData(
+      data.series,
+      data.daily_features?.system_patterns?.heating_request_intervals || [],
+    );
+    summaryNode.replaceChildren();
+    const values = [
+      ["Entity-Reihen", data.series.length],
+      ["Messpunkte", status.expected_records],
+      ["Fehlende Werte", status.missing_percentage === null ? null : `${status.missing_percentage}%`],
+      ["Bericht-Status", ({ analysis_success: "Vorhanden", analysis_fallback: "Fallback", analysis_insufficient_data: "Unvollständige Woche", analysis_incomplete_week: "Unvollständige Woche", skipped_low_quality: "Übersprungen", pending: "Ausstehend" })[status.analysis_status] || status.analysis_status],
+    ];
+    for (const [name, value] of values) {
+      const card = document.createElement("div");
+      card.className = "stat";
+      const label = document.createElement("div"); label.className = "stat-name"; label.textContent = name;
+      const content = document.createElement("div"); content.className = "stat-value"; content.textContent = value ?? "–";
+      card.append(label, content); summaryNode.append(card);
+    }
+    const missingRows = [
+      ...(status.missing_by_sensor || []).map(item => ({
+        ...item,
+        criticality: "entscheidungsrelevant",
+      })),
+      ...(status.noncritical_missing_by_sensor || []).map(item => ({
+        ...item,
+        criticality: "nicht entscheidungsrelevant",
+      })),
+    ];
+    missingDetailsNode.replaceChildren(
+      missingRows.length
+        ? renderTable(missingRows, ["artifact", "entity_type", "entity_name", "sensor", "missing_count", "expected_records", "missing_percentage", "criticality"])
+        : Object.assign(document.createElement("p"), { className: "empty", textContent: "Keine fehlenden Werte in getakteten Sensoren gemeldet." })
+    );
+    const metricRows = [];
+    for (const entity of data.daily_features?.entities || []) {
+      flattenMetricTree(entity, entity.metrics || {}, "", metricRows);
+    }
+    calculatedMetricsNode.replaceChildren(
+      metricRows.length
+        ? renderTable(metricRows, ["entity_type", "entity_name", "heating_circuit", "metric", "value", "records_used", "data_quality_score", "missing_percentage", "interpolated_percentage"])
+        : Object.assign(document.createElement("p"), { className: "empty", textContent: "Keine Tageskennzahlen vorhanden." })
+    );
+    measurementsNode.replaceChildren(renderTable(data.normalized_samples.slice(0, 500), ["time", "entity_type", "entity_name", "sensor_name", "status", "value"]));
+    const rawRows = (data.raw_records || []).slice(0, 500).map(record => ({
+      ...record,
+      source_record: record.source_record
+        ? JSON.stringify(formatDisplayNumbers(record.source_record))
+        : null,
+    }));
+    rawDataNode.replaceChildren(
+      rawRows.length
+        ? renderTable(rawRows, ["time", "entity_id", "sensor_type", "value_type", "value", "source_record"])
+        : Object.assign(document.createElement("p"), { className: "empty", textContent: "Keine Rohdatensätze vorhanden." })
+    );
+    renderDailyPerspective();
+    loadInvestigationHistory(data.date);
+  }
+
+  function renderWeek(data) {
+    currentDayData = null;
+    investigationPanel.hidden = true;
+    selectedChartView = "overall";
+    chartViewSwitch.hidden = true;
+    for (const button of chartViewButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.chartView === "overall"));
+    }
+    const period = data.period || {};
+    document.getElementById("view-title").textContent = `Wochenansicht · ${period.start_date || "?"} – ${period.end_date || "?"}`;
+    qualityPill.textContent = data.weekly_quality?.overall_quality_score == null ? "Qualität n. v." : `Qualität ${data.weekly_quality.overall_quality_score.toFixed(1)}%`;
+    qualityPill.className = `pill ${data.warning ? "warn" : ""}`;
+    setWarning(data.warning ? `${data.warning}: ${data.reasons.join(" ")}` : "");
+    periodLabel.textContent = `${period.days_available ?? "?"}/7 Tage`;
+    clearChart("Der Temperaturverlauf ist in der Tagesansicht verfügbar.");
+    summaryNode.replaceChildren();
+    missingDetailsNode.replaceChildren();
+    calculatedMetricsNode.replaceChildren();
+    const entities = data.entities || [];
+    const rows = entities.map(entity => ({
+      entity_type: entity.entity_type,
+      entity_name: entity.entity_name,
+      heating_circuit: entity.heating_circuit,
+      weekly_metrics: JSON.stringify(entity.weekly_metrics),
+    }));
+    measurementsNode.replaceChildren(renderTable(rows, ["entity_type", "entity_name", "heating_circuit", "weekly_metrics"]));
+    rawDataNode.replaceChildren(Object.assign(document.createElement("p"), { className: "empty", textContent: "Rohdaten sind in der Tagesansicht verfügbar." }));
+    renderReport(data.interpretation?.ai_analysis || (data.warning ? "Wocheninterpretation wegen unzureichender Qualität ausgeblendet." : "Für diese Woche liegt keine Interpretation vor."));
+  }
+
+  function showInvestigation(record) {
+    investigationResult.replaceChildren();
+    const container = document.createElement("section");
+    container.className = "investigation-record";
+    const heading = document.createElement("h3");
+    heading.textContent = `Untersuchung · ${record.status} · ${record.id}`;
+    container.append(heading);
+    const question = document.createElement("p");
+    question.textContent = record.question;
+    container.append(question);
+    for (const [label, value] of [
+      ["Analyst", record.analysis],
+      ["Reviewer", record.review],
+      ["Fehler", record.error],
+    ]) {
+      if (value === null || value === undefined) continue;
+      const title = document.createElement("strong");
+      title.textContent = label;
+      const output = document.createElement("pre");
+      output.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+      container.append(title, output);
+    }
+    investigationResult.append(container);
+  }
+
+  async function loadInvestigation(id) {
+    try {
+      const response = await fetch(`/api/investigations/${encodeURIComponent(id)}`);
+      const record = await response.json();
+      if (!response.ok) throw new Error(record.detail || `HTTP ${response.status}`);
+      showInvestigation(record);
+    } catch (error) {
+      investigationStatus.textContent = error.message;
+      investigationStatus.className = "subhead error";
+    }
+  }
+
+  async function loadInvestigationHistory(targetDate) {
+    investigationResult.replaceChildren();
+    investigationList.replaceChildren(Object.assign(
+      document.createElement("p"),
+      { className: "empty", textContent: "Lade Untersuchungen…" },
+    ));
+    try {
+      const response = await fetch(
+        `/api/investigations?target_date=${encodeURIComponent(targetDate)}`,
+      );
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
+      investigationList.replaceChildren();
+      for (const record of payload.investigations) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "history-item";
+        const question = document.createElement("span");
+        question.textContent = record.question;
+        const status = document.createElement("span");
+        status.className = `pill ${record.status === "failed" ? "bad" : ""}`;
+        status.textContent = record.status;
+        button.append(question, status);
+        button.addEventListener("click", () => loadInvestigation(record.id));
+        investigationList.append(button);
+      }
+      if (!payload.investigations.length) {
+        investigationList.append(Object.assign(
+          document.createElement("p"),
+          { className: "empty", textContent: "Noch keine Untersuchungen für diesen Tag." },
+        ));
+      }
+    } catch (error) {
+      investigationList.replaceChildren(Object.assign(
+        document.createElement("p"),
+        { className: "empty error", textContent: error.message },
+      ));
+    }
+  }
+
+  function pipelineStateLabel(value) {
+    return ({
+      ready: "Daten bereit",
+      open: "offen",
+      blocked: "wartet auf Analyse",
+      waiting_vram: "wartet auf VRAM",
+      running: "läuft",
+      completed: "abgeschlossen",
+      failed: "Fehler",
+      queued: "eingereiht",
+    })[value] || value;
+  }
+
+  function renderDailyInvestigations(jobs, selected) {
+    const selectedJobs = jobs.filter(job => job.target_date === selected);
+    dailyInvestigationSummary.hidden = selectedMode !== "day" || !selectedJobs.length;
+    dailyInvestigationContent.replaceChildren();
+    if (dailyInvestigationSummary.hidden) return;
+
+    for (const job of selectedJobs) {
+      const section = document.createElement("section");
+      const question = document.createElement("h3");
+      question.textContent = job.question;
+      section.append(question);
+      const status = document.createElement("p");
+      status.textContent = `Analyse: ${pipelineStateLabel(job.analysis_status)} · Review: ${pipelineStateLabel(job.review_status)}`;
+      section.append(status);
+      if (job.analysis?.answer) {
+        const answer = document.createElement("p");
+        answer.textContent = `Analyst (nicht automatisch bestätigt): ${job.analysis.answer}`;
+        section.append(answer);
+      }
+      if (job.review) {
+        const verdict = document.createElement("p");
+        const verdicts = {
+          supported: "belegt",
+          partially_supported: "teilweise belegt",
+          unsupported: "nicht belegt",
+          insufficient_evidence: "unzureichende Daten",
+        };
+        verdict.textContent = `Review-Urteil für die Gesamtuntersuchung: ${verdicts[job.review.verdict] || job.review.verdict}`;
+        section.append(verdict);
+        for (const [label, items] of [
+          ["Prüfergebnisse", job.review.findings?.map(item => item.claim)],
+          ["Gegenargumente", job.review.counterarguments],
+          ["Fehlende Daten", job.review.missing_data],
+          ["Unbekannte Belegreferenzen", job.review.unknown_evidence_refs],
+        ]) {
+          if (!items?.length) continue;
+          const title = document.createElement("strong");
+          title.textContent = label;
+          const list = document.createElement("ul");
+          for (const item of items) {
+            const entry = document.createElement("li");
+            entry.textContent = item;
+            list.append(entry);
+          }
+          section.append(title, list);
+        }
+      }
+      if (job.error) {
+        const error = document.createElement("p");
+        error.className = "error";
+        error.textContent = `Fehler: ${job.error}`;
+        section.append(error);
+      }
+      dailyInvestigationContent.append(section);
+    }
+  }
+
+  async function loadPipelineStatus() {
+    const selected = dateInput.value;
+    if (!selected) return;
+    const startDate = new Date(`${selected}T12:00:00`);
+    startDate.setDate(startDate.getDate() - 30);
+    const start = new Date(startDate.getTime() - startDate.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    try {
+      const response = await fetch(
+        `/api/investigation-pipeline?start_date=${start}&end_date=${selected}`,
+      );
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
+      if (selected !== dateInput.value) return;
+      renderDailyInvestigations(payload.jobs, selected);
+      for (const button of historyNode.querySelectorAll("[data-history-date]")) {
+        const dayJobs = payload.jobs.filter(job => job.target_date === button.dataset.historyDate);
+        const pill = button.querySelector(".pill");
+        if (dayJobs.length) {
+          if (dayJobs.length === 1) {
+            pill.textContent = `Prüfung: ${pipelineStateLabel(dayJobs[0].status)}`;
+          } else {
+            const completed = dayJobs.filter(job => job.status === "completed").length;
+            pill.textContent = `Prüfungen: ${completed}/${dayJobs.length} fertig`;
+          }
+          pill.className = `pill ${dayJobs.some(job => job.status === "failed") ? "bad" : ""}`;
+        }
+      }
+      if (!payload.jobs.length) {
+        pipelineStatusNode.replaceChildren(Object.assign(
+          document.createElement("p"),
+          { className: "empty", textContent: "Noch keine Tage in die Untersuchung eingereiht." },
+        ));
+        return;
+      }
+      const rows = payload.jobs.map(job => ({
+        Datum: job.target_date,
+        Daten: pipelineStateLabel(job.data_status),
+        Analyse: pipelineStateLabel(job.analysis_status),
+        Review: pipelineStateLabel(job.review_status),
+        Urteil: job.review?.verdict || "—",
+        Hypothesen: String(job.hypothesis_count ?? 0),
+      }));
+      pipelineStatusNode.replaceChildren(renderTable(
+        rows,
+        ["Datum", "Daten", "Analyse", "Review", "Urteil", "Hypothesen"],
+      ));
+      if (payload.jobs.some(job => !["completed", "failed"].includes(job.status))) {
+        setTimeout(loadPipelineStatus, 5000);
+      }
+    } catch (error) {
+      dailyInvestigationSummary.hidden = true;
+      pipelineStatusNode.replaceChildren(Object.assign(
+        document.createElement("p"),
+        { className: "empty error", textContent: error.message },
+      ));
+    }
+  }
+
+  async function loadSelection() {
+    const selected = dateInput.value;
+    if (!selected) return;
+    await loadHistory();
+    await loadPipelineStatus();
+    setWarning("");
+    measurementsNode.textContent = "Lade Artefakte…";
+    interpretationNode.replaceChildren();
+    try {
+      const endpoint = selectedMode === "day" ? `/api/day/${selected}` : `/api/week/${selected}`;
+      const response = await fetch(endpoint);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+      selectedMode === "day" ? renderDay(data) : renderWeek(data);
+    } catch (error) {
+      setWarning(error.message, true);
+      measurementsNode.replaceChildren();
+      interpretationNode.replaceChildren();
+    }
+  }
+
+  async function loadHistory() {
+    const end = dateInput.value;
+    if (!end) return;
+    const startDate = new Date(`${end}T12:00:00`);
+    startDate.setDate(startDate.getDate() - 30);
+    const start = new Date(startDate.getTime() - startDate.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    try {
+      const response = await fetch(`/api/history?start_date=${start}&end_date=${end}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+      historyNode.replaceChildren();
+      document.getElementById("history-count").textContent = `${data.days.length} Tage`;
+      for (const day of data.days) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "history-item";
+        button.dataset.historyDate = day.date;
+        button.setAttribute("aria-current", day.date === end ? "date" : "false");
+        const dateText = document.createElement("span"); dateText.textContent = day.date;
+        const pill = document.createElement("span");
+        pill.className = `pill ${day.analysis_status === "skipped_low_quality" ? "warn" : ""}`;
+        pill.textContent = `Bericht: ${day.analysis_status === "skipped_low_quality" ? "Datenmangel" : day.analysis_status === "analysis_success" ? "Vorhanden" : day.analysis_status === "analysis_fallback" ? "Fallback" : ["analysis_insufficient_data", "analysis_incomplete_week"].includes(day.analysis_status) ? "Unvollständige Woche" : "Ausstehend"}`;
+        button.append(dateText, pill);
+        button.addEventListener("click", () => { dateInput.value = day.date; loadSelection(); });
+        historyNode.append(button);
+      }
+      if (!data.days.length) historyNode.innerHTML = '<p class="empty">Keine Artefakte im Zeitraum.</p>';
+    } catch (error) {
+      historyNode.textContent = error.message;
+    }
+  }
+
+  function dateInBerlin() {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Berlin",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(new Date()).map(part => [part.type, part.value]),
+    );
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  }
+
+  function mondayForDate(isoDate) {
+    const selected = new Date(`${isoDate}T12:00:00Z`);
+    const daysSinceMonday = (selected.getUTCDay() + 6) % 7;
+    selected.setUTCDate(selected.getUTCDate() - daysSinceMonday);
+    return selected.toISOString().slice(0, 10);
+  }
+
+  function addDays(isoDate, days) {
+    const selected = new Date(`${isoDate}T12:00:00Z`);
+    selected.setUTCDate(selected.getUTCDate() + days);
+    return selected.toISOString().slice(0, 10);
+  }
+
+  async function pollWeekRefresh(jobId) {
+    try {
+      const response = await fetch(`/api/refresh-week/${encodeURIComponent(jobId)}`);
+      const job = await response.json();
+      if (!response.ok) throw new Error(job.detail || `HTTP ${response.status}`);
+      setWarning(job.message || "Woche wird aktualisiert …", job.status === "failed");
+      if (job.status === "queued" || job.status === "running") {
+        setTimeout(() => pollWeekRefresh(jobId), 1500);
+        return;
+      }
+      for (const button of weekRefreshButtons) button.disabled = false;
+      if (job.status === "completed") {
+        await loadSelection();
+        setWarning(job.message);
+      }
+    } catch (error) {
+      for (const button of weekRefreshButtons) button.disabled = false;
+      setWarning(error.message, true);
+    }
+  }
+
+  async function refreshWeek(action) {
+    const currentMonday = mondayForDate(dateInBerlin());
+    const currentDate = dateInBerlin();
+    const weekStart = action === "current"
+      ? currentMonday
+      : addDays(currentMonday, -7);
+    const weekEnd = action === "current" ? currentDate : addDays(weekStart, 6);
+    if (!window.confirm(
+      `Kalenderwoche ${weekStart} bis ${weekEnd} neu einlesen und auswerten? `
+      + "Das aktualisiert die gespeicherten Tagesdaten und kann mehrere KI-Analysen starten.",
+    )) return;
+
+    dateInput.value = weekStart;
+    for (const button of weekRefreshButtons) button.disabled = true;
+    setWarning(`Refresh für ${weekStart} wird gestartet …`);
+    try {
+      const response = await fetch("/api/refresh-week", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ week_of: weekStart }),
+      });
+      const job = await response.json();
+      if (!response.ok) throw new Error(job.detail || `HTTP ${response.status}`);
+      if (!job.job_id) throw new Error("Refresh-Auftrag hat keine Job-ID zurückgegeben.");
+      await pollWeekRefresh(job.job_id);
+    } catch (error) {
+      for (const button of weekRefreshButtons) button.disabled = false;
+      setWarning(error.message, true);
+    }
+  }
+
+  document.getElementById("toolbar").addEventListener("submit", event => { event.preventDefault(); loadSelection(); });
+  investigationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentDayData || selectedMode !== "day") return;
+    investigationSubmit.disabled = true;
+    investigationStatus.textContent = "Untersuchung wird eingereiht…";
+    investigationStatus.className = "subhead";
+    try {
+      const response = await fetch("/api/investigations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          target_date: currentDayData.date,
+          question: investigationQuestion.value,
+        }),
+      });
+      const job = await response.json();
+      if (!response.ok) {
+        const detail = typeof job.detail === "string"
+          ? job.detail
+          : JSON.stringify(job.detail || job);
+        throw new Error(detail || `HTTP ${response.status}`);
+      }
+      investigationQuestion.value = "";
+      investigationStatus.textContent = `Eingereiht (${pipelineStateLabel(job.status)}).`;
+      await loadInvestigationHistory(currentDayData.date);
+      await loadPipelineStatus();
+    } catch (error) {
+      investigationStatus.textContent = error.message;
+      investigationStatus.className = "subhead error";
+      await loadInvestigationHistory(currentDayData.date);
+    } finally {
+      investigationSubmit.disabled = false;
+    }
+  });
+  for (const button of modeButtons) {
+    button.addEventListener("click", () => {
+      selectedMode = button.dataset.mode;
+      for (const modeButton of modeButtons) {
+        modeButton.setAttribute("aria-pressed", String(modeButton === button));
+      }
+      dateLabel.firstChild.textContent = selectedMode === "day" ? "Datum" : "Datum der KW";
+      weekRefreshControls.hidden = selectedMode !== "week";
+      loadSelection();
+    });
+  }
+  for (const button of weekRefreshButtons) {
+    button.addEventListener("click", () => refreshWeek(button.dataset.refreshWeek));
+  }
+  fetch("/api/health").then(response => response.json()).then(() => {
+    document.getElementById("connection").textContent = "Lokal verbunden";
+  }).catch(() => {
+    document.getElementById("connection").textContent = "Backend nicht erreichbar";
+    document.getElementById("connection").className = "pill bad";
+  });
+  loadSelection();
+</script>
+</body>
+</html>

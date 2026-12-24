@@ -1,0 +1,17 @@
+# Synthetic example only; replace with verified settings for a real installation.
+[thermal]
+cooling_rate_threshold_per_hour = 0.05
+heating_rate_threshold_per_hour = 0.05
+minimum_phase_duration_minutes = 30
+maximum_observation_gap_minutes = 30
+
+[heating_curve]
+maximum_return_temperature_c = 40.0
+points = [
+    [-10.0, 35.0],
+    [0.0, 30.0],
+    [20.0, 22.0],
+]
+
+[interpolation]
+pv_night_max_watts = 20.0

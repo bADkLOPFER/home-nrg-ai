@@ -1,0 +1,250 @@
+rooms:
+  Raum_A:
+    heating_circuit: 1
+    temperature:
+      entity_id: example_rooms_raum_a_temperature
+      sensor_type: numeric
+      role: temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: room_a_temperature
+      report_label: Raum A
+  Raum_B:
+    heating_circuit: 1
+    temperature:
+      entity_id: example_rooms_raum_b_temperature
+      sensor_type: numeric
+      role: temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: room_b_temperature
+      report_label: Raum B
+  Raum_C:
+    heating_circuit: 1
+    temperature:
+      entity_id: example_rooms_raum_c_temperature
+      sensor_type: numeric
+      role: temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: room_c_temperature
+      report_label: Raum C
+environment:
+  outdoor:
+    temperature:
+      entity_id: example_environment_outdoor_temperature
+      sensor_type: numeric
+      role: temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: aussentemperatur
+      report_label: Außentemperatur (°C)
+    wind_speed:
+      entity_id: example_environment_outdoor_wind_speed
+      sensor_type: numeric
+      role: wind_speed
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: windgeschwindigkeit
+      report_label: Windgeschwindigkeit
+  occupancy:
+    presence:
+      entity_id: example_environment_occupancy_presence
+      sensor_type: boolean
+      role: presence
+      query_group: boolean
+      aggregation: last
+      normalize_positive_boolean: true
+      analysis_domains:
+      - warm_water
+      quality_required: false
+      output_column: anwesenheit
+      report_label: Anwesenheit
+technical:
+  heatpump:
+    flow_temperature:
+      entity_id: example_technical_heatpump_flow_temperature
+      sensor_type: numeric
+      role: flow_temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: waermepumpe_vorlauf
+      report_label: WP_Vorlauf (°C)
+    return_temperature:
+      entity_id: example_technical_heatpump_return_temperature
+      sensor_type: numeric
+      role: return_temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: waermepumpe_ruecklauf
+      report_label: WP_Ruecklauf (°C)
+    heat_request:
+      entity_id: example_technical_heatpump_heat_request
+      sensor_type: string
+      role: operating_state
+      query_group: string
+      aggregation: last
+      numeric_state_values:
+        0: 'off'
+        1: 'on'
+        2: flow_off
+        3: temporary_off
+        4: room_off
+        5: outdoor_off
+        6: inflow_off
+      analysis_domains:
+      - room_climate
+      output_column: heizkreis_status
+      report_label: Heizkreisstatus
+    pump_request:
+      entity_id: example_technical_heatpump_pump_request
+      sensor_type: boolean
+      role: pump_operating_state
+      query_group: boolean
+      aggregation: last
+      normalize_positive_boolean: true
+      analysis_domains:
+      - room_climate
+      output_column: waermepumpe_anforderung
+      report_label: Wärmepumpenanforderung
+    selected_target_temperature:
+      entity_id: example_technical_heatpump_selected_target_temperature
+      sensor_type: numeric
+      role: selected_target_temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: heizkreis_solltemperatur
+      report_label: Rücklauf-Solltemperatur (°C)
+    compressor_speed:
+      entity_id: example_technical_heatpump_compressor_speed
+      sensor_type: numeric
+      role: compressor_speed
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: kompressordrehzahl
+      report_label: Kompressordrehzahl (%)
+    brine_input_temperature:
+      entity_id: example_technical_heatpump_brine_input_temperature
+      sensor_type: numeric
+      role: brine_input_temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: sole_eingang_temperatur
+      report_label: Sole-Eingang (°C)
+    brine_output_temperature:
+      entity_id: example_technical_heatpump_brine_output_temperature
+      sensor_type: numeric
+      role: brine_output_temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - room_climate
+      output_column: sole_ausgang_temperatur
+      report_label: Sole-Ausgang (°C)
+    electricity_consumption_counter:
+      entity_id: example_technical_heatpump_electricity_consumption_counter
+      sensor_type: numeric
+      role: electrical_energy_consumption_counter
+      query_group: numeric
+      aggregation: last
+      analysis_domains:
+      - room_climate
+      output_column: waermepumpe_stromzaehler
+      report_label: WP_Stromzaehler
+    thermal_energy_counter:
+      entity_id: example_technical_heatpump_thermal_energy_counter
+      sensor_type: numeric
+      role: thermal_energy_counter
+      query_group: numeric
+      aggregation: last
+      analysis_domains:
+      - room_climate
+      output_column: waermepumpe_waermezaehler
+      report_label: WP_Waermezaehler
+  domestic_hot_water:
+    flow_event:
+      entity_id: example_technical_domestic_hot_water_flow_event
+      sensor_type: event
+      role: event
+      query_group: boolean
+      aggregation: last
+      normalize_positive_boolean: true
+      analysis_domains:
+      - warm_water
+      output_column: warmwasser_flow
+      report_label: Warmwasser
+    storage_temperature:
+      entity_id: example_technical_domestic_hot_water_storage_temperature
+      sensor_type: numeric
+      role: storage_temperature
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - warm_water
+      output_column: warmwasserspeicher_temperatur
+      report_label: Warmwasserspeicher (°C)
+energy:
+  electricity:
+    price:
+      entity_id: example_energy_electricity_price
+      sensor_type: numeric
+      role: price
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - energy
+      output_column: strompreis
+      report_label: Strompreis
+  battery:
+    state_of_charge:
+      entity_id: example_energy_battery_state_of_charge
+      sensor_type: numeric
+      role: state_of_charge
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - energy
+      output_column: batterie_soc
+      report_label: Batterie SoC
+  pv:
+    power:
+      entity_id: example_energy_pv_power
+      sensor_type: numeric
+      role: power
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - energy
+      output_column: pv_leistung
+      report_label: PV_Leistung (W)
+  grid:
+    power:
+      entity_id: example_energy_grid_power
+      sensor_type: numeric
+      role: power
+      query_group: numeric
+      aggregation: mean
+      analysis_domains:
+      - energy
+      output_column: netz_leistung
+      report_label: Netz_Leistung (W)

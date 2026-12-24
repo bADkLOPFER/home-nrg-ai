@@ -1,0 +1,10 @@
+[project]
+name = "home-energy-ai"
+version = "0.1.0"
+description = "Foundation for Home Assistant and InfluxDB heat-pump data evaluation"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"

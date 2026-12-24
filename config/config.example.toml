@@ -1,0 +1,10 @@
+[application]
+name = "home-energy-ai"
+timezone = "Europe/Berlin"
+
+[logging]
+level = "INFO"
+
+[paths]
+data = "data"
+reports = "reports"

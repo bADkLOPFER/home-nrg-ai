@@ -1,0 +1,1 @@
+"""Test package for home-energy-ai."""

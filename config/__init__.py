@@ -1,0 +1,1 @@
+"""Runtime configuration for home-energy-ai."""
