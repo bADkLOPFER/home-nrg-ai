@@ -8,14 +8,7 @@ Home Energy AI analysiert Messdaten einer Wärmepumpe, erkennt mögliche Auffäl
 und formuliert vorsichtige Optimierungsideen. Ein zweites KI-Modell prüft die Aussagen
 anhand verfügbarer Daten; Entscheidungen und Änderungen bleiben beim Menschen.
 
-## 1. Die Idee in der Nussenschale
-
-Home Energy AI unterstützt dabei, den Betrieb einer Wärmepumpe anhand von
-Messdaten verständlicher zu machen. Eine KI beschreibt Auffälligkeiten und
-prüfbare Verbesserungsideen; ein zweites Modell überprüft die Analyse anhand
-der verfügbaren Daten. Entscheidungen und Änderungen bleiben beim Menschen.
-
-## 2. Hintergrund
+## Background
 
 Nach dem Wechsel von einer über Jahrzehnte optimierten Gasbrennwertheizung zu
 einer Wärmepumpe muss die Heizungssteuerung an den neuen Wärmeerzeuger angepasst
@@ -25,32 +18,37 @@ wie Daten und KI bei dieser Suche unterstützen können. Eine konkrete Einsparun
 ist bislang nicht nachgewiesen; Aussagen zur Verbreitung des Problems müssen
 noch anhand geeigneter Quellen recherchiert werden.
 
-## 3. Daten und KI-Techniken
+## How is it used?
+
+Betreiberinnen und Betreiber stellen Messdaten und eine geprüfte Beschreibung
+ihrer Anlage bereit. Die Anwendung bereitet die Daten auf und zeigt Tages- und
+Wochenansichten sowie Analysen und deren Review im Dashboard. So können
+Auffälligkeiten im laufenden Betrieb untersucht und mögliche Änderungen vor
+einer Umsetzung geprüft werden.
+
+Auch andere Bewohnende sind von Komfort und möglichen Änderungen betroffen;
+Heizungsfachleute können bei der Einordnung unterstützen. Über das Projekt
+wurde mit Familienmitgliedern, darunter einer Heizungsfachperson, gesprochen.
+Ihre Aussagen oder Zustimmung zu konkreten Maßnahmen werden hier nicht
+unterstellt.
+
+## Data sources and AI methods
 
 Die Anwendung kann konfigurierte Messwerte aus Home Assistant und InfluxDB
-nutzen, etwa Temperaturen, Betriebszustände und Energiedaten. Sie prüft deren
-Qualität, bereitet sie zeitlich auf und berechnet Kennzahlen. Sprachmodelle
-erhalten daraus abgeleitete Daten sowie eine vom Betreiber verifizierte
-Anlagenbeschreibung. Ein Modell formuliert Befunde und Hypothesen, ein weiteres
-liefert ein Review. Die Modellaufrufe erfolgen an einen konfigurierten
-llama.cpp-kompatiblen Server; dessen Standort bestimmt, wohin Daten übertragen
-werden.
+nutzen, etwa selbst erfasste Temperaturen, Betriebszustände und Energiedaten.
+Sie prüft deren Qualität, bereitet sie zeitlich auf und berechnet Kennzahlen.
+Sprachmodelle erhalten daraus abgeleitete Daten sowie eine vom Betreiber
+verifizierte Anlagenbeschreibung. Ein Modell formuliert Befunde und Hypothesen,
+ein weiteres liefert ein Review. Die Modellaufrufe erfolgen an einen
+konfigurierten llama.cpp-kompatiblen Server; dessen Standort bestimmt, wohin
+Daten übertragen werden.
 
 Die mitgelieferten Konfigurationen sind **fiktive Beispiele**, keine Messdaten
 eines realen Haushalts. Echte Sensordaten, Zugangsdaten und Anlagenangaben
 gehören in lokale, nicht veröffentlichte Dateien. Die Tests verwenden
 synthetische Eingaben.
 
-## 4. Nutzung und Betroffene
-
-Die Tages- und Wochenansichten richten sich an Betreiberinnen und Betreiber
-einer Heizungsanlage. Auch andere Bewohnende sind von Komfort und möglichen
-Änderungen betroffen; Heizungsfachleute können bei der Einordnung unterstützen.
-Über das Projekt wurde mit Familienmitgliedern, darunter einer
-Heizungsfachperson, gesprochen. Ihre Aussagen oder Zustimmung zu konkreten
-Maßnahmen werden hier nicht unterstellt.
-
-## 5. Herausforderungen und Grenzen
+## Challenges
 
 Fehlende oder fehlerhafte Sensorwerte begrenzen die Aussagekraft. Ein
 Sprachmodell kann trotz Review plausible, aber falsche Erklärungen liefern;
@@ -59,7 +57,7 @@ keine Garantie und kein Ersatz für Fachberatung. Die Anwendung verändert keine
 Heizungssteuerung automatisch. Energie-, Anwesenheits- und Raumdaten können
 private Lebensgewohnheiten offenlegen und müssen entsprechend geschützt werden.
 
-## 6. Was kommt als Nächstes?
+## What next?
 
 - Analysen und Review-Ergebnisse anhand nachvollziehbarer Beispiele evaluieren.
 - Verbesserungsvorschläge mit messbaren Kriterien und geeigneten
@@ -67,10 +65,16 @@ private Lebensgewohnheiten offenlegen und müssen entsprechend geschützt werden
 - Eine datenschutzfreundliche Demo mit vollständig synthetischen Daten ergänzen.
 - Dokumentation und Konfiguration für andere Anlagen weiter vereinfachen.
 
-## 7. Danksagungen und Quellen
+Für die Weiterentwicklung sind insbesondere Kenntnisse in Heiztechnik,
+Datenanalyse und Datenschutz sowie Rückmeldungen von Anlagenbetreibenden und
+Heizungsfachleuten hilfreich.
+
+## Acknowledgments
 
 Die Projektidee entstand aus der eigenen Umstellung auf eine Wärmepumpe und
-Gesprächen im persönlichen Umfeld. Das Projekt verwendet unter anderem
+Gesprächen im persönlichen Umfeld. Die Gliederung orientiert sich an der
+Abschlussprojekt-Vorlage des Building-AI-Kurses von Reaktor Innovations und der
+Universität Helsinki. Das Projekt verwendet unter anderem
 [Home Assistant](https://www.home-assistant.io/),
 [InfluxDB](https://www.influxdata.com/) und
 [llama.cpp](https://github.com/ggml-org/llama.cpp). Weitere verwendete
