@@ -1,5 +1,13 @@
 # home-energy-ai
 
+Building AI course project
+
+## Summary
+
+Home Energy AI analysiert Messdaten einer Wärmepumpe, erkennt mögliche Auffälligkeiten
+und formuliert vorsichtige Optimierungsideen. Ein zweites KI-Modell prüft die Aussagen
+anhand verfügbarer Daten; Entscheidungen und Änderungen bleiben beim Menschen.
+
 ## 1. Die Idee in der Nussenschale
 
 Home Energy AI unterstützt dabei, den Betrieb einer Wärmepumpe anhand von
