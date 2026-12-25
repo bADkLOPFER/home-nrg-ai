@@ -4,96 +4,90 @@ Building AI course project
 
 ## Summary
 
-Home Energy AI analysiert Messdaten einer Wärmepumpe, erkennt mögliche Auffälligkeiten
-und formuliert vorsichtige Optimierungsideen. Ein zweites KI-Modell prüft die Aussagen
-anhand verfügbarer Daten; Entscheidungen und Änderungen bleiben beim Menschen.
+Home Energy AI analyses heat pump data to identify potential issues and suggest
+cautious improvements. A second AI model reviews the findings against available
+evidence; people remain responsible for decisions and changes.
 
 ## Background
 
-Nach dem Wechsel von einer über Jahrzehnte optimierten Gasbrennwertheizung zu
-einer Wärmepumpe muss die Heizungssteuerung an den neuen Wärmeerzeuger angepasst
-werden. Meine Motivation ist, einen angenehmen Wohnkomfort zu erhalten und
-gleichzeitig unnötigen Verbrauch zu vermeiden. Dieses Projekt untersucht,
-wie Daten und KI bei dieser Suche unterstützen können. Eine konkrete Einsparung
-ist bislang nicht nachgewiesen; Aussagen zur Verbreitung des Problems müssen
-noch anhand geeigneter Quellen recherchiert werden.
+After replacing a gas condensing boiler whose controls had been optimised over
+decades with a heat pump, the heating controls need to be adapted to the new
+system. My motivation is to maintain a comfortable home while avoiding
+unnecessary energy use. This project explores how data and AI can support that
+process. No specific savings have yet been demonstrated; claims about how
+widespread this problem is still need research using appropriate sources.
 
 ## How is it used?
 
-Betreiberinnen und Betreiber stellen Messdaten und eine geprüfte Beschreibung
-ihrer Anlage bereit. Die Anwendung bereitet die Daten auf und zeigt Tages- und
-Wochenansichten sowie Analysen und deren Review im Dashboard. So können
-Auffälligkeiten im laufenden Betrieb untersucht und mögliche Änderungen vor
-einer Umsetzung geprüft werden.
+System operators provide measurements and a verified description of their
+installation. The application processes the data and displays daily and weekly
+views, analyses and reviews in a dashboard. This helps users investigate
+unusual behaviour and consider possible changes before applying them.
 
-Auch andere Bewohnende sind von Komfort und möglichen Änderungen betroffen;
-Heizungsfachleute können bei der Einordnung unterstützen. Über das Projekt
-wurde mit Familienmitgliedern, darunter einer Heizungsfachperson, gesprochen.
-Ihre Aussagen oder Zustimmung zu konkreten Maßnahmen werden hier nicht
-unterstellt.
+Other household members are also affected by comfort and potential changes;
+heating professionals can help interpret the results. The project has been
+discussed with family members, including a heating professional. Their views or
+agreement with specific measures are not assumed here.
 
 ## Data sources and AI methods
 
-Die Anwendung kann konfigurierte Messwerte aus Home Assistant und InfluxDB
-nutzen, etwa selbst erfasste Temperaturen, Betriebszustände und Energiedaten.
-Sie prüft deren Qualität, bereitet sie zeitlich auf und berechnet Kennzahlen.
-Sprachmodelle erhalten daraus abgeleitete Daten sowie eine vom Betreiber
-verifizierte Anlagenbeschreibung. Ein Modell formuliert Befunde und Hypothesen,
-ein weiteres liefert ein Review. Die Modellaufrufe erfolgen an einen
-konfigurierten llama.cpp-kompatiblen Server; dessen Standort bestimmt, wohin
-Daten übertragen werden.
+The application can use configured measurements from Home Assistant and
+InfluxDB, such as locally collected temperatures, operating states and energy
+data. It checks data quality, prepares time-series data and calculates metrics.
+Language models receive derived data and an operator-verified system
+description. One model formulates findings and hypotheses; another reviews
+them. Requests go to a configured llama.cpp-compatible server; its location
+determines where the data is transferred.
 
-Die mitgelieferten Konfigurationen sind **fiktive Beispiele**, keine Messdaten
-eines realen Haushalts. Echte Sensordaten, Zugangsdaten und Anlagenangaben
-gehören in lokale, nicht veröffentlichte Dateien. Die Tests verwenden
-synthetische Eingaben.
+The supplied configurations are **fictional examples**, not measurements from
+a real household. Real sensor data, credentials and installation details
+belong in local, unpublished files. Tests use synthetic inputs.
 
 ## Challenges
 
-Fehlende oder fehlerhafte Sensorwerte begrenzen die Aussagekraft. Ein
-Sprachmodell kann trotz Review plausible, aber falsche Erklärungen liefern;
-Korrelationen belegen keine Ursachen. Das Review ist eine weitere Einschätzung,
-keine Garantie und kein Ersatz für Fachberatung. Die Anwendung verändert keine
-Heizungssteuerung automatisch. Energie-, Anwesenheits- und Raumdaten können
-private Lebensgewohnheiten offenlegen und müssen entsprechend geschützt werden.
+Missing or faulty sensor values limit the conclusions that can be drawn. Even
+with review, a language model can provide plausible but false explanations;
+correlation does not prove causation. The review is another assessment, not a
+guarantee or a substitute for professional advice. The application does not
+automatically change heating controls. Energy, occupancy and room data can
+reveal private habits and must be protected accordingly.
 
 ## What next?
 
-- Analysen und Review-Ergebnisse anhand nachvollziehbarer Beispiele evaluieren.
-- Verbesserungsvorschläge mit messbaren Kriterien und geeigneten
-  Vergleichszeiträumen prüfen, bevor Einsparungen behauptet werden.
-- Eine datenschutzfreundliche Demo mit vollständig synthetischen Daten ergänzen.
-- Dokumentation und Konfiguration für andere Anlagen weiter vereinfachen.
+- Evaluate analyses and reviews using reproducible examples.
+- Test proposed improvements using measurable criteria and suitable comparison
+  periods before claiming savings.
+- Add a privacy-friendly demo using entirely synthetic data.
+- Further simplify documentation and configuration for other installations.
 
-Für die Weiterentwicklung sind insbesondere Kenntnisse in Heiztechnik,
-Datenanalyse und Datenschutz sowie Rückmeldungen von Anlagenbetreibenden und
-Heizungsfachleuten hilfreich.
+Further development would benefit from expertise in heating technology, data
+analysis and privacy, as well as feedback from system operators and heating
+professionals.
 
 ## Acknowledgments
 
-Die Projektidee entstand aus der eigenen Umstellung auf eine Wärmepumpe und
-Gesprächen im persönlichen Umfeld. Die Gliederung orientiert sich an der
-Abschlussprojekt-Vorlage des Building-AI-Kurses von Reaktor Innovations und der
-Universität Helsinki. Das Projekt verwendet unter anderem
+The project idea grew from my own switch to a heat pump and conversations with
+people close to me. Its structure follows the final project template for the
+Building AI course by Reaktor Innovations and the University of Helsinki. The
+project uses, among other tools,
 [Home Assistant](https://www.home-assistant.io/),
-[InfluxDB](https://www.influxdata.com/) und
-[llama.cpp](https://github.com/ggml-org/llama.cpp). Weitere verwendete
-Python-Pakete stehen in [requirements.txt](requirements.txt); ihre jeweiligen
-Lizenzen und die der eingesetzten Modelle sind zu beachten. Der eigene Code
-dieses Projekts steht unter der [MIT-Lizenz](LICENSE).
+[InfluxDB](https://www.influxdata.com/) and
+[llama.cpp](https://github.com/ggml-org/llama.cpp). Other Python packages are
+listed in [requirements.txt](requirements.txt); their respective licences and
+those of the models used must be respected. The project's own code is available
+under the [MIT License](LICENSE).
 
-### Urheberrecht und Wiederverwendung
+### Copyright and reuse
 
-Fremder Code, Daten, Bilder und andere Materialien dürfen nur mit passender
-Erlaubnis verwendet werden. Vor der Übernahme sind die jeweiligen
-Lizenzbedingungen zu prüfen und erforderliche Urheber-, Lizenz- und
-Änderungshinweise beizubehalten. Open-Source- und Creative-Commons-Lizenzen
-können unterschiedliche Bedingungen enthalten; eine bloße Quellenangabe reicht
-nicht immer aus. Für Modelle und Datensätze gelten deren eigene Bedingungen.
+Third-party code, data, images and other materials may only be used with
+appropriate permission. Check their licence terms before reuse and retain
+required copyright, licence and modification notices. Open-source and Creative
+Commons licences can have different conditions; attribution alone is not always
+enough. Models and datasets are subject to their own terms.
 
 ---
 
-# Technische Dokumentation
+# Technical documentation
 
 ## Requirements
 
@@ -154,7 +148,7 @@ The deployment helper builds the image and runs the day pipeline with persistent
 ./scripts/dashboard.sh
 ```
 
-Open `http://127.0.0.1:8000`. In week mode, **Vorige Kalenderwoche aktualisieren** and **Aktuelle Kalenderwoche aktualisieren** re-fetch archived days from InfluxDB, preserve raw revisions, and regenerate daily/weekly analyses. The current-week action only processes dates through today in the configured timezone; future weeks are rejected. The day view can switch between the full-day chart and a 02:00–09:00 comparison of all room curves, with a matching separate room-response interpretation. Writes, including refreshes and queued investigations, are restricted to `WRITE_ALLOWED_CIDRS`. The dashboard exposes per-day investigation stage states and reviewer outcomes. API routes include `/api/history`, `/api/day/YYYY-MM-DD`, `/api/week/YYYY-MM-DD`, `/api/refresh-week`, and `/api/investigation-pipeline`; date reads retain the 365-day limit.
+Open `http://127.0.0.1:8000`. In week mode, **Vorige Kalenderwoche aktualisieren** (refresh previous calendar week) and **Aktuelle Kalenderwoche aktualisieren** (refresh current calendar week) re-fetch archived days from InfluxDB, preserve raw revisions, and regenerate daily/weekly analyses. The current-week action only processes dates through today in the configured timezone; future weeks are rejected. The day view can switch between the full-day chart and a 02:00–09:00 comparison of all room curves, with a matching separate room-response interpretation. Writes, including refreshes and queued investigations, are restricted to `WRITE_ALLOWED_CIDRS`. The dashboard exposes per-day investigation stage states and reviewer outcomes. API routes include `/api/history`, `/api/day/YYYY-MM-DD`, `/api/week/YYYY-MM-DD`, `/api/refresh-week`, and `/api/investigation-pipeline`; date reads retain the 365-day limit.
 
 ### Background investigation test run
 
@@ -292,7 +286,7 @@ ROOM temperature summaries use population standard deviation. Thermal phases are
 ./scripts/dashboard.sh
 ```
 
-Open `http://127.0.0.1:8000`. In week mode, **Vorige Kalenderwoche aktualisieren** and **Aktuelle Kalenderwoche aktualisieren** re-fetch archived days from InfluxDB, preserve raw revisions, and regenerate daily/weekly analyses. The current-week action only processes dates through today in the configured timezone; future weeks are rejected. The day view can switch between the full-day chart and a 02:00–09:00 comparison of all room curves, with a matching separate room-response interpretation. API routes include `/api/history`, `/api/day/YYYY-MM-DD`, `/api/week/YYYY-MM-DD`, `/api/refresh-week`, and `/api/investigations`; date reads retain the 365-day limit. Low-quality days are persisted as `visualization_status.json`, shown with a warning, and have existing interpretations suppressed.
+Open `http://127.0.0.1:8000`. In week mode, **Vorige Kalenderwoche aktualisieren** (refresh previous calendar week) and **Aktuelle Kalenderwoche aktualisieren** (refresh current calendar week) re-fetch archived days from InfluxDB, preserve raw revisions, and regenerate daily/weekly analyses. The current-week action only processes dates through today in the configured timezone; future weeks are rejected. The day view can switch between the full-day chart and a 02:00–09:00 comparison of all room curves, with a matching separate room-response interpretation. API routes include `/api/history`, `/api/day/YYYY-MM-DD`, `/api/week/YYYY-MM-DD`, `/api/refresh-week`, and `/api/investigations`; date reads retain the 365-day limit. Low-quality days are persisted as `visualization_status.json`, shown with a warning, and have existing interpretations suppressed.
 
 Write routes, including week refresh and daily investigations, allow only client addresses inside `WRITE_ALLOWED_CIDRS`. The default permits loopback only; configure the trusted local subnet explicitly for LAN use. The application checks the connection source address and does not use arbitrary forwarded-IP headers for authorization.
 
